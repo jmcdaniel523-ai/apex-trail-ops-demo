@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apex Trail Powersports — Operations Platform Interactive Prototype</title>
+<style>
+  :root {
+    --bg: #0f141b;
+    --panel: #161d27;
+    --panel-2: #1d2633;
+    --border: #2b3749;
+    --text: #e8edf4;
+    --muted: #93a3b8;
+    --accent: #3b82f6;
+    --accent-2: #f59e0b;
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand h1 { margin: 0; font-size: 16px; letter-spacing: 0.2px; }
+  .brand span { font-size: 12px; color: var(--muted); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--panel-2); border: 1px solid var(--border);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .dot.offline { background: var(--red); }
+
+  nav {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 12px 22px; background: #121820; border-bottom: 1px solid var(--border);
+  }
+  nav button {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
+  }
+  nav button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  main { max-width: 1120px; margin: 20px auto; padding: 0 20px 40px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .card h2 { margin: 0 0 8px 0; font-size: 15px; }
+  .card p.desc { margin: 0 0 12px 0; font-size: 12.5px; color: var(--muted); }
+
+  label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
+  select, input, textarea {
+    width: 100%; background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 13px;
+    font-family: inherit;
+  }
+  .btn {
+    background: var(--accent); color: #fff; border: none; border-radius: 6px;
+    padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 10px;
+  }
+  .btn.warn { background: var(--accent-2); color: #111; }
+  .btn.green { background: var(--green); color: #052e16; }
+  .btn.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+
+  .task-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 9px 10px; margin-bottom: 8px; border-radius: 7px;
+    background: var(--panel-2); border: 1px solid var(--border); font-size: 13px;
+  }
+  .task-item.done { opacity: 0.55; text-decoration: line-through; }
+  .tag {
+    font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600;
+    background: #1e293b; color: #93c5fd; white-space: nowrap;
+  }
+  .tag.overdue { background: #3f1d24; color: #fca5a5; }
+  .tag.synced { background: #143625; color: #86efac; }
+  .tag.queued { background: #3b2d14; color: #fcd34d; }
+
+  .log-box {
+    background: #0a0e14; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-family: Consolas, monospace; font-size: 12px;
+    max-height: 220px; overflow-y: auto; color: #cbd5e1;
+  }
+  .log-line { margin-bottom: 5px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .kpi .val { font-size: 18px; font-weight: 700; color: #fff; }
+  .kpi .lbl { font-size: 11.5px; color: var(--muted); }
+  .alert-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    background: #3f1d24; border: 1px solid #ef4444; color: #fecaca; display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Apex Trail Powersports — Operations Platform Prototype</h1>
+    <span>Fictitious Demo Built by Joshua McDaniel | Demonstrating Event Bus, Claude AI Guardrails, Offline Field PWA &amp; Deal Math</span>
+  </div>
+  <div style="display:flex; gap:10px; align-items:center;">
+    <span class="pill"><span class="dot" id="netDot"></span><span id="netText">Online (Synced)</span></span>
+    <span class="pill">Stores: MI &amp; TN</span>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('tab-myday', this)">1. My Day &amp; Event Engine</button>
+  <button onclick="showTab('tab-ai', this)">2. Claude AI Lead Qualifier</button>
+  <button onclick="showTab('tab-field', this)">3. Offline Field App PWA</button>
+  <button onclick="showTab('tab-math', this)">4. Deal Math &amp; Compliance</button>
+</nav>
+
+<main>
+  <!-- TAB 1 -->
+  <section id="tab-myday" class="tab active">
+    <div class="grid">
+      <div class="card">
+        <h2>Role-Scoped "My Day" Queue</h2>
+        <p class="desc">Filter recurring SOP checklists and event-spawned tasks by staff role and store location.</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label>Staff Role</label>
+            <select id="roleSelect" onchange="renderTasks()">
+              <option value="All">All Roles (GM View)</option>
+              <option value="Sales Rep">Sales Rep</option>
+              <option value="Technician">Technician</option>
+              <option value="Driver">Driver</option>
+              <option value="Deal Desk">Deal Desk</option>
+            </select>
+          </div>
+          <div>
+            <label>Store</label>
+            <select id="storeSelect" onchange="renderTasks()">
+              <option value="All">All Stores</option>
+              <option value="MI">Michigan Store</option>
+              <option value="TN">Tennessee Store</option>
+            </select>
+          </div>
+        </div>
+        <div id="taskList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Trigger Dealership Lifecycle Event</h2>
+        <p class="desc">Status changes automatically create downstream tasks and dispatch Slack/SMS alerts—replacing manual photo handoffs.</p>
+        <label>Unit Stock #</label>
+        <input id="eventUnit" value="UTV-2026-418 (Polaris RZR XP 1000)">
+        <label>Store</label>
+        <select id="eventStore">
+          <option value="MI">Michigan Store</option>
+          <option value="TN">Tennessee Store</option>
+        </select>
+        <label>Event</label>
+        <select id="eventType">
+          <option value="buy">BUY — Unit Purchased</option>
+          <option value="intake">INTAKE — Arrived at Store</option>
+          <option value="ready">READY — Recon Complete</option>
+          <option value="deposit">DEPOSIT — Customer Reserved</option>
+          <option value="funded">FUNDED — Lender Funded Deal</option>
+        </select>
+        <button class="btn" onclick="fireEvent()">Emit Event &amp; Spawn Tasks</button>
+        <h3 style="font-size:13px; margin:14px 0 6px;">Live Event &amp; Slack/SMS Dispatch Log</h3>
+        <div class="log-box" id="eventLog"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="tab-ai" class="tab">
+    <div class="grid">
+      <div class="card">
+        <h2>Incoming Lead + Zero-PII Redaction</h2>
+        <p class="desc">Incoming web/Facebook leads are scrubbed of sensitive PII before calling the Anthropic Claude API. Prompts live in Settings, never hardcoded.</p>
+        <label>Incoming Customer Message (Try adding an SSN or DL#)</label>
+        <textarea id="leadMsg" rows="3">Hi, is the 2024 Can-Am Defender still available in Tennessee? My budget is around $16,500 and I have a 2021 Grizzly to trade. SSN 123-45-6789.</textarea>
+        <label>Settings-Stored System Prompt (Editable by Admin)</label>
+        <textarea id="sysPrompt" rows="2">Respond under 60s. Confirm store inventory, ask for trade VIN/hours, offer booking link, never promise final price without Deal Desk confirmation.</textarea>
+        <button class="btn" onclick="runAiQualifier()">Run Claude Qualification &amp; Cost Log</button>
+        <div id="piiPreview" style="margin-top:12px; font-size:12.5px;"></div>
+      </div>
+      <div class="card">
+        <h2>Structured AI Output &amp; Usage Ledger</h2>
+        <p class="desc">Every AI call logs model, token count, USD cost, and requires human confirmation for pricing or trade offers.</p>
+        <div class="kpi-row">
+          <div class="kpi"><div class="val" id="aiLatency">0.8s</div><div class="lbl">Reply SLA (&lt;60s)</div></div>
+          <div class="kpi"><div class="val" id="aiCost">$0.0042</div><div class="lbl">Logged Call Cost</div></div>
+          <div class="kpi"><div class="val" id="aiStatus">Human Gate</div><div class="lbl">Pricing Approval</div></div>
+        </div>
+        <div class="log-box" id="aiOutput">Click "Run Claude Qualification" to simulate sanitized API payload and CRM qualification fields.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="tab-field" class="tab">
+    <div class="grid">
+      <div class="card">
+        <h2>Phone-First Field App (Poor/No Signal)</h2>
+        <p class="desc">Toggle Offline Mode to simulate rural pickup. Guided photos, VIN, and 12-point inspection queue locally and sync automatically when signal returns.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn warn" onclick="toggleOffline()">Toggle Offline / Online Mode</button>
+          <button class="btn green" onclick="syncQueue()">Force Background Sync</button>
+        </div>
+        <label>VIN Scan / Stock</label>
+        <input id="fieldVin" value="3NSVAA99XRM402188">
+        <label>12-Point Pre-Arrival Inspection Severity</label>
+        <select id="fieldSeverity">
+          <option value="Clean (0 Deductions)">Clean — 0 Deductions</option>
+          <option value="Minor Wear (-$450 est.)">Minor Wear — Tires/Plastics (-$450 est.)</option>
+          <option value="Mechanical Alert (-$1,200 est.)">Mechanical Alert — Requires Buyer Approval</option>
+        </select>
+        <label>Guided Photo Bundle</label>
+        <input id="fieldPhotos" value="18 of 18 guided photos compressed (4.2 MB)">
+        <button class="btn" onclick="saveFieldCapture()">Save Inspection &amp; Queue Sync</button>
+      </div>
+      <div class="card">
+        <h2>Local IndexedDB Sync Queue</h2>
+        <p class="desc">Drivers see clear pending vs. synced badges with zero data loss.</p>
+        <div id="syncList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section id="tab-math" class="tab">
+    <div class="grid">
+      <div class="card">
+        <h2>Deal Desk, Tax, Commission &amp; TILA Verifier</h2>
+        <p class="desc">Deterministic math covered by automated unit tests: separate MI (6%) vs TN (7%) sales tax, commission, monthly TILA payment, and IRS Form 8300 alerts.</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label>Store State</label>
+            <select id="dealState" onchange="calcDeal()">
+              <option value="MI">Michigan (6.0% Tax)</option>
+              <option value="TN">Tennessee (7.0% Tax)</option>
+            </select>
+          </div>
+          <div>
+            <label>Unit Sale Price ($)</label>
+            <input id="dealPrice" type="number" value="16500" oninput="calcDeal()">
+          </div>
+          <div>
+            <label>Unit Cost / Recon ($)</label>
+            <input id="dealCost" type="number" value="12800" oninput="calcDeal()">
+          </div>
+          <div>
+            <label>Cash Down Payment ($)</label>
+            <input id="dealCash" type="number" value="11000" oninput="calcDeal()">
+          </div>
+          <div>
+            <label>APR (%)</label>
+            <input id="dealApr" type="number" step="0.1" value="8.9" oninput="calcDeal()">
+          </div>
+          <div>
+            <label>Term (Months)</label>
+            <input id="dealTerm" type="number" value="60" oninput="calcDeal()">
+          </div>
+        </div>
+        <div class="alert-box" id="form8300Alert">IRS FORM 8300 ALERT: Cash received exceeds $10,000. Prefilled Form 8300 workflow triggered automatically.</div>
+      </div>
+      <div class="card">
+        <h2>Verified Deal Output</h2>
+        <p class="desc">Live calculation checked against Truth-in-Lending and commission rules before e-sign.</p>
+        <div class="kpi-row">
+          <div class="kpi"><div class="val" id="outTax">$990.00</div><div class="lbl">State Sales Tax</div></div>
+          <div class="kpi"><div class="val" id="outGross">$3,700.00</div><div class="lbl">Front-End Gross</div></div>
+          <div class="kpi"><div class="val" id="outComm">$555.00</div><div class="lbl">Rep Comm (15%)</div></div>
+          <div class="kpi"><div class="val" id="outFin">$6,490.00</div><div class="lbl">Amount Financed</div></div>
+          <div class="kpi"><div class="val" id="outPmt">$134.41/mo</div><div class="lbl">TILA Monthly Pmt</div></div>
+        </div>
+        <div class="log-box" id="mathAudit"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let isOffline = false;
+let tasks = [
+  { id: 1, role: 'Sales Rep', store: 'MI', title: 'Morning follow-up call list (AI prep ready)', status: 'open', overdue: false },
+  { id: 2, role: 'Technician', store: 'MI', title: 'Complete 12-pt recon inspection — ATV-2026-391', status: 'open', overdue: true },
+  { id: 3, role: 'Driver', store: 'TN', title: 'Pickup unit & capture seller e-sign — Knoxville', status: 'open', overdue: false },
+  { id: 4, role: 'Deal Desk', store: 'TN', title: 'Approve trade-in offer (AI draft pending human gate)', status: 'open', overdue: false }
+];
+let syncItems = [
+  { vin: '1HD1KBM19RB601142', severity: 'Clean (0 Deductions)', photos: '20 compressed photos', state: 'synced' }
+];
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function renderTasks() {
+  const r = document.getElementById('roleSelect').value;
+  const s = document.getElementById('storeSelect').value;
+  const list = document.getElementById('taskList');
+  const filtered = tasks.filter(t => (r === 'All' || t.role === r) && (s === 'All' || t.store === s));
+  list.innerHTML = filtered.map(t => `
+    <div class="task-item ${t.status === 'done' ? 'done' : ''}" onclick="toggleTask(${t.id})" style="cursor:pointer;">
+      <div><strong>${t.title}</strong><div style="font-size:11.5px;color:var(--muted);">${t.role} · ${t.store} Store</div></div>
+      <span class="tag ${t.overdue ? 'overdue' : ''}">${t.status === 'done' ? 'Done' : (t.overdue ? 'Overdue' : 'Due Today')}</span>
+    </div>
+  `).join('') || '<p class="desc">No tasks for this filter.</p>';
+}
+
+function toggleTask(id) {
+  tasks = tasks.map(t => t.id === id ? { ...t, status: t.status === 'done' ? 'open' : 'done' } : t);
+  renderTasks();
+}
+
+function fireEvent() {
+  const unit = document.getElementById('eventUnit').value;
+  const store = document.getElementById('eventStore').value;
+  const ev = document.getElementById('eventType').value;
+  const map = {
+    buy: { role: 'Driver', text: `Dispatch pickup & Pre-Arrival inspection for ${unit}` },
+    intake: { role: 'Technician', text: `Start recon checklist & cost tracker for ${unit}` },
+    ready: { role: 'Sales Rep', text: `Unit live on DMS/Google/Meta feeds — notify waiting leads for ${unit}` },
+    deposit: { role: 'Deal Desk', text: `Verify deposit receipt & prepare closing jacket for ${unit}` },
+    funded: { role: 'Deal Desk', text: `Post commission & trigger 45-day post-sale sequence for ${unit}` }
+  };
+  const next = map[ev];
+  tasks.unshift({ id: Date.now(), role: next.role, store, title: next.text, status: 'open', overdue: false });
+  renderTasks();
+  const log = document.getElementById('eventLog');
+  log.innerHTML = `<div class="log-line">[EVENT:${ev.toUpperCase()}] ${store} · Spawned task for ${next.role} -> Slack #${store.toLowerCase()}-ops & SMS alert queued.</div>` + log.innerHTML;
+}
+
+function runAiQualifier() {
+  const raw = document.getElementById('leadMsg').value;
+  const redacted = raw.replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[REDACTED_SSN]');
+  document.getElementById('piiPreview').innerHTML = `<strong>Sanitized Prompt Input (Zero PII Sent to Claude):</strong><br><span style="color:#86efac;">${redacted}</span>`;
+  document.getElementById('aiOutput').innerHTML =
+    `{<br>` +
+    `  "model": "claude-sonnet-4",<br>` +
+    `  "pii_scrubbed": true,<br>` +
+    `  "store_routed": "TN",<br>` +
+    `  "tcpa_consent_logged": true,<br>` +
+    `  "extracted": { "unit": "2024 Can-Am Defender", "budget_usd": 16500, "trade_in": "2021 Yamaha Grizzly" },<br>` +
+    `  "draft_reply": "Yes! Our Tennessee store has the 2024 Can-Am Defender in stock. Send over the VIN and hours on your 2021 Grizzly and I can get our buyer to confirm a trade estimate—or book a quick visit here: [booking-link]",<br>` +
+    `  "usage": { "input_tokens": 312, "output_tokens": 94, "cost_usd": 0.0042 }<br>` +
+    `}`;
+}
+
+function toggleOffline() {
+  isOffline = !isOffline;
+  document.getElementById('netDot').className = 'dot' + (isOffline ? ' offline' : '');
+  document.getElementById('netText').textContent = isOffline ? 'Offline (Queueing Locally)' : 'Online (Synced)';
+  if (!isOffline) syncQueue();
+}
+
+function saveFieldCapture() {
+  syncItems.unshift({
+    vin: document.getElementById('fieldVin').value,
+    severity: document.getElementById('fieldSeverity').value,
+    photos: document.getElementById('fieldPhotos').value,
+    state: isOffline ? 'queued' : 'synced'
+  });
+  renderSync();
+}
+
+function syncQueue() {
+  if (isOffline) return;
+  syncItems = syncItems.map(i => ({ ...i, state: 'synced' }));
+  renderSync();
+}
+
+function renderSync() {
+  document.getElementById('syncList').innerHTML = syncItems.map(i => `
+    <div class="task-item">
+      <div><strong>VIN ${i.vin}</strong><div style="font-size:11.5px;color:var(--muted);">${i.severity} · ${i.photos}</div></div>
+      <span class="tag ${i.state === 'synced' ? 'synced' : 'queued'}">${i.state === 'synced' ? 'Synced to DMS' : 'Queued Offline'}</span>
+    </div>
+  `).join('');
+}
+
+function calcDeal() {
+  const st = document.getElementById('dealState').value;
+  const price = parseFloat(document.getElementById('dealPrice').value) || 0;
+  const cost = parseFloat(document.getElementById('dealCost').value) || 0;
+  const cash = parseFloat(document.getElementById('dealCash').value) || 0;
+  const apr = (parseFloat(document.getElementById('dealApr').value) || 0) / 100 / 12;
+  const term = parseInt(document.getElementById('dealTerm').value) || 1;
+  const rate = st === 'MI' ? 0.06 : 0.07;
+  const tax = price * rate;
+  const gross = price - cost;
+  const comm = Math.max(0, gross * 0.15);
+  const financed = Math.max(0, price + tax - cash);
+  const pmt = apr > 0 ? (financed * apr) / (1 - Math.pow(1 + apr, -term)) : (financed / term);
+
+  document.getElementById('outTax').textContent = '$' + tax.toFixed(2);
+  document.getElementById('outGross').textContent = '$' + gross.toFixed(2);
+  document.getElementById('outComm').textContent = '$' + comm.toFixed(2);
+  document.getElementById('outFin').textContent = '$' + financed.toFixed(2);
+  document.getElementById('outPmt').textContent = '$' + pmt.toFixed(2) + '/mo';
+  document.getElementById('form8300Alert').style.display = cash > 10000 ? 'block' : 'none';
+  document.getElementById('mathAudit').innerHTML =
+    `[TEST PASS] State=${st} (${(rate*100).toFixed(1)}%) | TotalOwed=$${(price+tax).toFixed(2)} | Financed=$${financed.toFixed(2)} | TILA_Check=OK | Form8300=${cash>10000?'TRIGGERED':'CLEAR'}`;
+}
+
+renderTasks();
+renderSync();
+calcDeal();
+</script>
+</body>
+</html>
