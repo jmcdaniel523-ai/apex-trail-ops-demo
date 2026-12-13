@@ -3,428 +3,1265 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Apex Trail Powersports — Operations Platform Interactive Prototype</title>
+<title>Apex Trail Operations — Dealership Platform Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0f141b;
-    --panel: #161d27;
-    --panel-2: #1d2633;
-    --border: #2b3749;
-    --text: #e8edf4;
-    --muted: #93a3b8;
-    --accent: #3b82f6;
-    --accent-2: #f59e0b;
-    --green: #22c55e;
-    --red: #ef4444;
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-subtle: #f8fafc;
+    --rail: #12161c;
+    --rail-hover: #1d232d;
+    --rail-active: #252d3a;
+    --rail-text: #c9d2df;
+    --rail-muted: #7f8c9f;
+    --border: #e1e6ee;
+    --border-strong: #cbd3df;
+    --text: #111827;
+    --muted: #526074;
+    --accent: #d94814;
+    --accent-hover: #b83a0e;
+    --accent-tint: #fff3ee;
+    --ok: #15803d;
+    --ok-bg: #ecfdf3;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --info: #1d4ed8;
+    --info-bg: #eff6ff;
+    --radius: 8px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --text-h1: 22px;
+    --text-body: 14.5px;
+    --text-sm: 13px;
   }
+
   * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
   body {
-    margin: 0;
-    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     background: var(--bg);
     color: var(--text);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 248px 1fr;
+    min-height: 100vh;
+  }
+
+  /* Left Rail */
+  .rail {
+    background: var(--rail);
+    color: var(--rail-text);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px;
+    border-right: 1px solid #202733;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 4px 8px 18px;
+    border-bottom: 1px solid #222a36;
+    margin-bottom: 16px;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--accent);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .brand-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--rail-muted);
+    font-weight: 500;
+  }
+
+  .store-switch {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: #0c0f14;
+    border: 1px solid #232b38;
+    border-radius: 7px;
+    padding: 3px;
+    margin-bottom: 18px;
+  }
+  .store-switch button {
+    background: transparent;
+    border: none;
+    color: var(--rail-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 4px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .store-switch button.active {
+    background: #232c3a;
+    color: #ffffff;
+  }
+
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--rail-text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .nav-btn:hover { background: var(--rail-hover); color: #ffffff; }
+  .nav-btn.active {
+    background: var(--rail-active);
+    color: #ffffff;
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .nav-left { display: flex; align-items: center; gap: 10px; }
+  .nav-left svg { width: 17px; height: 17px; opacity: 0.85; flex-shrink: 0; }
+  .nav-count {
+    font-size: 12px;
+    color: var(--rail-muted);
+    font-weight: 600;
+  }
+  .nav-btn.active .nav-count { color: #ffffff; }
+
+  .rail-footer {
+    border-top: 1px solid #222a36;
+    padding: 14px 8px 2px;
+    font-size: 12.5px;
+    color: var(--rail-muted);
     line-height: 1.45;
   }
-  header {
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 22px;
+  .rail-footer strong { color: #e5ebf4; display: block; font-weight: 600; margin-bottom: 2px; }
+
+  /* Workspace Shell */
+  .main {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-title {
+    font-size: var(--text-h1);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    margin: 0;
+    color: var(--text);
+  }
+  .topbar-controls {
+    display: flex;
     align-items: center;
     gap: 12px;
+    flex-wrap: wrap;
   }
-  .brand h1 { margin: 0; font-size: 16px; letter-spacing: 0.2px; }
-  .brand span { font-size: 12px; color: var(--muted); }
-  .pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    background: var(--panel-2); border: 1px solid var(--border);
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-sm);
+    color: var(--muted);
+    font-weight: 500;
   }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
-  .dot.offline { background: var(--red); }
-
-  nav {
-    display: flex; flex-wrap: wrap; gap: 8px;
-    padding: 12px 22px; background: #121820; border-bottom: 1px solid var(--border);
-  }
-  nav button {
-    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
-    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px;
-  }
-  nav button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-  main { max-width: 1120px; margin: 20px auto; padding: 0 20px 40px; }
-  .tab { display: none; }
-  .tab.active { display: block; }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
-  .card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 10px; padding: 16px;
-  }
-  .card h2 { margin: 0 0 8px 0; font-size: 15px; }
-  .card p.desc { margin: 0 0 12px 0; font-size: 12.5px; color: var(--muted); }
-
-  label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; }
   select, input, textarea {
-    width: 100%; background: var(--panel-2); color: var(--text);
-    border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 13px;
     font-family: inherit;
+    font-size: var(--text-sm);
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 7px 10px;
+    transition: border-color 150ms var(--ease);
   }
-  .btn {
-    background: var(--accent); color: #fff; border: none; border-radius: 6px;
-    padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 10px;
+  select:focus, input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
   }
-  .btn.warn { background: var(--accent-2); color: #111; }
-  .btn.green { background: var(--green); color: #052e16; }
-  .btn.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
 
-  .task-item {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    padding: 9px 10px; margin-bottom: 8px; border-radius: 7px;
-    background: var(--panel-2); border: 1px solid var(--border); font-size: 13px;
+  .signal-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ok);
+    cursor: pointer;
+    transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
   }
-  .task-item.done { opacity: 0.55; text-decoration: line-through; }
-  .tag {
-    font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600;
-    background: #1e293b; color: #93c5fd; white-space: nowrap;
+  .signal-toggle.offline {
+    background: var(--warn-bg);
+    border-color: #f59e0b;
+    color: var(--warn);
   }
-  .tag.overdue { background: #3f1d24; color: #fca5a5; }
-  .tag.synced { background: #143625; color: #86efac; }
-  .tag.queued { background: #3b2d14; color: #fcd34d; }
 
-  .log-box {
-    background: #0a0e14; border: 1px solid var(--border); border-radius: 8px;
-    padding: 10px 12px; font-family: Consolas, monospace; font-size: 12px;
-    max-height: 220px; overflow-y: auto; color: #cbd5e1;
+  .content {
+    padding: 24px 28px 40px;
+    max-width: 1320px;
+    width: 100%;
   }
-  .log-line { margin-bottom: 5px; }
-  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
-  .kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
-  .kpi .val { font-size: 18px; font-weight: 700; color: #fff; }
-  .kpi .lbl { font-size: 11.5px; color: var(--muted); }
-  .alert-box {
-    margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
-    background: #3f1d24; border: 1px solid #ef4444; color: #fecaca; display: none;
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Summary Metric Strip */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .metric {
+    padding: 16px 18px;
+    border-right: 1px solid var(--border);
+  }
+  .metric:last-child { border-right: none; }
+  .metric-label {
+    font-size: var(--text-sm);
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .metric-val {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .metric-sub {
+    font-size: var(--text-sm);
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Panels & Split Layouts */
+  .split-main {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .split-even {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .panel-head {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .panel-head h2 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .panel-body { padding: 18px; }
+  .panel-sub {
+    font-size: var(--text-sm);
+    color: var(--muted);
+    margin: 0 0 14px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 15px;
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms var(--ease), transform 120ms var(--ease);
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary:active { transform: translateY(1px); }
+
+  .btn-subtle {
+    background: var(--surface-subtle);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 6px 11px;
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms var(--ease);
+  }
+  .btn-subtle:hover { background: #eef2f6; }
+
+  /* Task Rows */
+  .task-row {
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    align-items: start;
+    gap: 12px;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border);
+    transition: background-color 140ms var(--ease);
+  }
+  .task-row:last-child { border-bottom: none; }
+  .task-row:hover { background: var(--surface-subtle); }
+  .task-row.done .task-title { text-decoration: line-through; color: var(--muted); }
+  .task-check {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .task-title { font-weight: 600; color: var(--text); font-size: var(--text-body); }
+  .task-meta { font-size: var(--text-sm); color: var(--muted); margin-top: 2px; }
+
+  .status-cell {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .st-ok { background: var(--ok-bg); color: var(--ok); }
+  .st-warn { background: var(--warn-bg); color: var(--warn); }
+  .st-danger { background: var(--danger-bg); color: var(--danger); }
+  .st-info { background: var(--info-bg); color: var(--info); }
+
+  /* Form Fields */
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+  .field input, .field select, .field textarea { width: 100%; }
+
+  /* Activity Feed */
+  .feed-item {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--text-sm);
+  }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-time { color: var(--muted); font-weight: 500; margin-right: 6px; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+  th {
+    text-align: left;
+    padding: 11px 14px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-subtle); }
+  .num { text-align: right; white-space: nowrap; }
+
+  /* Lead Pipeline */
+  .lead-list-item {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background-color 140ms var(--ease);
+  }
+  .lead-list-item:last-child { border-bottom: none; }
+  .lead-list-item:hover { background: var(--surface-subtle); }
+  .lead-list-item.selected {
+    background: var(--accent-tint);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .lead-name { font-weight: 700; color: var(--text); }
+  .lead-preview { font-size: var(--text-sm); color: var(--muted); margin-top: 2px; }
+
+  .redact-box {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: var(--text-sm);
+    margin: 12px 0;
+  }
+  .redact-token {
+    background: var(--danger-bg);
+    color: var(--danger);
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  /* Field App Phone Mock */
+  .phone-shell {
+    max-width: 380px;
+    margin: 0 auto;
+    background: #12161c;
+    border-radius: 26px;
+    padding: 12px;
+    box-shadow: 0 18px 40px rgba(17, 24, 39, 0.14);
+  }
+  .phone-screen {
+    background: var(--surface);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .phone-bar {
+    background: var(--rail);
+    color: #ffffff;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .phone-body { padding: 16px; }
+  .inspect-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+  .inspect-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: var(--text-sm);
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-subtle);
+    cursor: pointer;
+  }
+  .inspect-item input { width: auto; margin: 0; accent-color: var(--accent); }
+
+  /* Deal Worksheet */
+  .worksheet-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .summary-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--text-body);
+  }
+  .summary-line.strong {
+    font-weight: 800;
+    font-size: 16px;
+    border-top: 2px solid var(--text);
+    border-bottom: none;
+    padding-top: 12px;
+  }
+  .alert-banner {
+    background: var(--danger-bg);
+    border: 1px solid #fca5a5;
+    color: var(--danger);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    margin-top: 14px;
+    display: none;
+  }
+  .test-list {
+    margin-top: 14px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+  .test-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--text-sm);
+    padding: 5px 0;
+    color: var(--muted);
+  }
+  .test-pass { color: var(--ok); font-weight: 700; }
+
+  /* Mobile Responsive */
+  .mobile-nav { display: none; }
+  @media (max-width: 980px) {
+    .app { grid-template-columns: 1fr; }
+    .rail { display: none; }
+    .mobile-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      background: var(--rail);
+      padding: 10px 14px;
+    }
+    .mobile-nav button {
+      background: transparent;
+      border: none;
+      color: var(--rail-text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 6px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .mobile-nav button.active { background: var(--accent); color: #ffffff; }
+    .topbar { padding: 12px 16px; }
+    .content { padding: 16px; }
+    .metrics { grid-template-columns: 1fr 1fr; }
+    .metric { border-bottom: 1px solid var(--border); }
+    .split-main, .split-even, .worksheet-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <h1>Apex Trail Powersports — Operations Platform Prototype</h1>
-    <span>Fictitious Demo Built by Joshua McDaniel | Demonstrating Event Bus, Claude AI Guardrails, Offline Field PWA &amp; Deal Math</span>
+<div class="mobile-nav" id="mobileNav">
+  <button class="active" onclick="switchView('myday', this)">My day</button>
+  <button onclick="switchView('leads', this)">Lead pipeline</button>
+  <button onclick="switchView('inventory', this)">Inventory DMS</button>
+  <button onclick="switchView('field', this)">Field app</button>
+  <button onclick="switchView('dealdesk', this)">Deal desk &amp; F&amp;I</button>
+</div>
+
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 17L10 7l4 6 3-4 3 8H4z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Apex Trail</div>
+        <div class="brand-sub">Operations OS</div>
+      </div>
+    </div>
+
+    <div class="store-switch" role="group" aria-label="Store filter">
+      <button class="active" onclick="setStore('All', this)">All</button>
+      <button onclick="setStore('MI', this)">Michigan</button>
+      <button onclick="setStore('TN', this)">Tennessee</button>
+    </div>
+
+    <nav class="nav" aria-label="Workspace sections">
+      <button class="nav-btn active" data-view="myday" onclick="switchView('myday', this)">
+        <span class="nav-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+          My day
+        </span>
+        <span class="nav-count" id="navTaskCount">6</span>
+      </button>
+      <button class="nav-btn" data-view="leads" onclick="switchView('leads', this)">
+        <span class="nav-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Lead pipeline
+        </span>
+        <span class="nav-count" id="navLeadCount">4</span>
+      </button>
+      <button class="nav-btn" data-view="inventory" onclick="switchView('inventory', this)">
+        <span class="nav-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+          Inventory DMS
+        </span>
+        <span class="nav-count" id="navInvCount">6</span>
+      </button>
+      <button class="nav-btn" data-view="field" onclick="switchView('field', this)">
+        <span class="nav-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          Field app
+        </span>
+        <span class="nav-count" id="navQueueCount">0</span>
+      </button>
+      <button class="nav-btn" data-view="dealdesk" onclick="switchView('dealdesk', this)">
+        <span class="nav-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Deal desk &amp; F&amp;I
+        </span>
+      </button>
+    </nav>
+
+    <div class="rail-footer">
+      <strong>Interactive RFQ prototype</strong>
+      Sample dealership data for MI and TN stores. Zero real customer records.
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1 class="topbar-title" id="pageTitle">My day</h1>
+      <div class="topbar-controls">
+        <div class="control-group">
+          <label for="roleFilter">Role</label>
+          <select id="roleFilter" onchange="renderAll()">
+            <option value="All">General Manager (All roles)</option>
+            <option value="Sales Rep">Sales Rep</option>
+            <option value="Deal Desk">Deal Desk</option>
+            <option value="Technician">Technician</option>
+            <option value="Driver">Driver</option>
+          </select>
+        </div>
+        <button class="signal-toggle" id="signalBtn" onclick="toggleOffline()">
+          <span id="signalLabel">Online and synced</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- VIEW 1: MY DAY -->
+      <section id="view-myday" class="view active">
+        <div class="metrics" id="mydayMetrics"></div>
+        <div class="split-main">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Role task queue</h2>
+              <span class="panel-sub" style="margin:0;" id="taskScopeLabel">Showing all open items</span>
+            </div>
+            <div id="taskContainer"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Dealership event bus</h2>
+            </div>
+            <div class="panel-body">
+              <p class="panel-sub">Trigger a unit status change to spawn downstream tasks and queue Slack or SMS handoff alerts automatically.</p>
+              <div class="field">
+                <label for="evUnit">Unit</label>
+                <select id="evUnit"></select>
+              </div>
+              <div class="field">
+                <label for="evType">Lifecycle event</label>
+                <select id="evType">
+                  <option value="buy">Buy completed — dispatch driver pickup</option>
+                  <option value="intake">Intake logged — assign recon technician</option>
+                  <option value="ready">Recon complete — publish to DMS and feeds</option>
+                  <option value="deposit">Deposit received — prepare closing jacket</option>
+                  <option value="funded">Lender funded — post commission and 45-day check-in</option>
+                </select>
+              </div>
+              <button class="btn-primary" onclick="emitLifecycleEvent()">Emit event and spawn task</button>
+
+              <div style="margin-top:18px; border-top:1px solid var(--border); padding-top:12px;">
+                <div style="font-weight:700; font-size:13.5px; margin-bottom:6px;">Slack and SMS dispatch log</div>
+                <div id="eventFeed"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: LEAD PIPELINE -->
+      <section id="view-leads" class="view">
+        <div class="metrics" id="leadMetrics"></div>
+        <div class="split-main" style="grid-template-columns: 0.95fr 1.45fr;">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Unified lead inbox</h2>
+              <span class="panel-sub" style="margin:0;">TCPA consent logged</span>
+            </div>
+            <div id="leadList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 id="activeLeadHeader">Claude AI qualification workspace</h2>
+              <span class="status-cell st-info" id="activeLeadSource">Meta Messenger</span>
+            </div>
+            <div class="panel-body">
+              <div class="field">
+                <label for="leadRawInput">Inbound customer message (test PII scrubbing by typing any SSN)</label>
+                <textarea id="leadRawInput" rows="3"></textarea>
+              </div>
+              <div class="field">
+                <label for="claudePrompt">Admin settings prompt (stored in Settings, never hardcoded)</label>
+                <textarea id="claudePrompt" rows="2">Reply within 60 seconds. Confirm store inventory, request trade-in VIN and hours, offer self-serve booking link, and require Deal Desk sign-off before quoting final numbers.</textarea>
+              </div>
+              <button class="btn-primary" onclick="runClaudeDraft()">Run PII scrub and generate Claude draft</button>
+
+              <div class="redact-box">
+                <div style="font-weight:700; margin-bottom:4px;">Sanitized payload sent to Anthropic API</div>
+                <div id="sanitizedPreview">Click above to inspect PII redaction and cost logging.</div>
+              </div>
+
+              <div class="redact-box" style="background:#ffffff;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <strong>Draft reply awaiting human confirmation</strong>
+                  <span class="status-cell st-ok" id="claudeCostBadge">Logged: $0.0038 (388 tokens)</span>
+                </div>
+                <div id="claudeReplyText" style="color:var(--text);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: INVENTORY DMS -->
+      <section id="view-inventory" class="view">
+        <div class="metrics" id="invMetrics"></div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Single inventory source of truth</h2>
+            <span class="panel-sub" style="margin:0;">Replaces MI/TN Google Sheets and drives daily Google Vehicle and Meta Catalog feeds</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Stock</th>
+                  <th>Unit</th>
+                  <th>Store</th>
+                  <th>Status</th>
+                  <th class="num">Days in stock</th>
+                  <th class="num">Total cost</th>
+                  <th class="num">J.D. Power book</th>
+                  <th class="num">AI list price</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="invTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: OFFLINE FIELD APP -->
+      <section id="view-field" class="view">
+        <div class="split-even">
+          <div>
+            <div class="phone-shell">
+              <div class="phone-screen">
+                <div class="phone-bar">
+                  <span>Field app PWA</span>
+                  <span id="phoneNetStatus">4G Online</span>
+                </div>
+                <div class="phone-body">
+                  <div class="field">
+                    <label for="fVin">VIN scan</label>
+                    <input id="fVin" value="3NSVAA99XRM402188">
+                  </div>
+                  <div class="field">
+                    <label for="fModel">Unit description</label>
+                    <input id="fModel" value="2023 Polaris Sportsman 850">
+                  </div>
+                  <div class="field">
+                    <label>12-point pre-arrival check (tap items with wear)</label>
+                    <div class="inspect-grid" id="inspectGrid">
+                      <label class="inspect-item"><input type="checkbox" value="Tires (-$320)"> Tires</label>
+                      <label class="inspect-item"><input type="checkbox" value="Plastics (-$280)"> Plastics</label>
+                      <label class="inspect-item"><input type="checkbox" value="Winch (-$180)"> Winch</label>
+                      <label class="inspect-item"><input type="checkbox" value="Brakes (-$240)"> Brakes</label>
+                      <label class="inspect-item"><input type="checkbox" value="Battery (-$140)"> Battery</label>
+                      <label class="inspect-item"><input type="checkbox" value="CV Boots (-$260)"> CV Boots</label>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="fPhotos">Guided photo set</label>
+                    <input id="fPhotos" value="18 of 18 photos compressed (3.9 MB)">
+                  </div>
+                  <button class="btn-primary" style="width:100%;" onclick="submitFieldCapture()">Save inspection and e-sign packet</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>IndexedDB background sync queue</h2>
+              <button class="btn-subtle" onclick="toggleOffline()">Switch signal</button>
+            </div>
+            <div class="panel-body">
+              <p class="panel-sub">Switch to offline mode in the header or button above to simulate a rural pickup with zero reception. Captures stay safely queued on the phone and sync automatically once signal returns.</p>
+              <div id="fieldQueueList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: DEAL DESK & F&I -->
+      <section id="view-dealdesk" class="view">
+        <div class="split-even">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Deal desk worksheet</h2>
+            </div>
+            <div class="panel-body">
+              <div class="field">
+                <label for="dUnit">Select DMS inventory unit</label>
+                <select id="dUnit" onchange="loadDealUnit()"></select>
+              </div>
+              <div class="worksheet-grid">
+                <div class="field">
+                  <label for="dState">Store tax jurisdiction</label>
+                  <select id="dState" onchange="computeDeal()">
+                    <option value="MI">Michigan (6.0% sales tax)</option>
+                    <option value="TN">Tennessee (7.0% sales tax)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="dPrice">Retail sale price ($)</label>
+                  <input id="dPrice" type="number" value="16900" oninput="computeDeal()">
+                </div>
+                <div class="field">
+                  <label for="dCost">Unit acquisition and recon ($)</label>
+                  <input id="dCost" type="number" value="13100" oninput="computeDeal()">
+                </div>
+                <div class="field">
+                  <label for="dCash">Cash down payment ($)</label>
+                  <input id="dCash" type="number" value="10500" oninput="computeDeal()">
+                </div>
+                <div class="field">
+                  <label for="dApr">Lender APR (%)</label>
+                  <input id="dApr" type="number" step="0.1" value="8.9" oninput="computeDeal()">
+                </div>
+                <div class="field">
+                  <label for="dTerm">Loan term (months)</label>
+                  <input id="dTerm" type="number" value="60" oninput="computeDeal()">
+                </div>
+              </div>
+              <div class="alert-banner" id="irsAlert">
+                IRS Form 8300 compliance trigger: Cash received exceeds $10,000. Prefilled Form 8300 filing task automatically assigned to Controller.
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Verified deal math and TILA check</h2>
+              <span class="status-cell st-ok">Automated tests passing</span>
+            </div>
+            <div class="panel-body">
+              <div class="summary-line"><span>Retail price</span><span id="sPrice">$16,900.00</span></div>
+              <div class="summary-line"><span id="sTaxLabel">Michigan sales tax (6.0%)</span><span id="sTax">$1,014.00</span></div>
+              <div class="summary-line"><span>Out-the-door total</span><span id="sOtd">$17,914.00</span></div>
+              <div class="summary-line"><span>Amount financed</span><span id="sFin">$7,414.00</span></div>
+              <div class="summary-line"><span>Front-end gross profit</span><span id="sGross">$3,800.00</span></div>
+              <div class="summary-line"><span>Sales rep commission (15%)</span><span id="sComm">$570.00</span></div>
+              <div class="summary-line strong"><span>TILA monthly payment</span><span id="sPmt">$153.54 / mo</span></div>
+
+              <div class="test-list">
+                <div class="test-row"><span>State tax isolation (MI vs TN)</span><span class="test-pass">Pass</span></div>
+                <div class="test-row"><span>Truth-in-Lending amortization check</span><span class="test-pass">Pass</span></div>
+                <div class="test-row"><span>Deal-driven inventory profit sync</span><span class="test-pass">Pass</span></div>
+                <div class="test-row"><span>IRS Form 8300 threshold monitor</span><span class="test-pass" id="t8300">Triggered</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
-  <div style="display:flex; gap:10px; align-items:center;">
-    <span class="pill"><span class="dot" id="netDot"></span><span id="netText">Online (Synced)</span></span>
-    <span class="pill">Stores: MI &amp; TN</span>
-  </div>
-</header>
-
-<nav>
-  <button class="active" onclick="showTab('tab-myday', this)">1. My Day &amp; Event Engine</button>
-  <button onclick="showTab('tab-ai', this)">2. Claude AI Lead Qualifier</button>
-  <button onclick="showTab('tab-field', this)">3. Offline Field App PWA</button>
-  <button onclick="showTab('tab-math', this)">4. Deal Math &amp; Compliance</button>
-</nav>
-
-<main>
-  <!-- TAB 1 -->
-  <section id="tab-myday" class="tab active">
-    <div class="grid">
-      <div class="card">
-        <h2>Role-Scoped "My Day" Queue</h2>
-        <p class="desc">Filter recurring SOP checklists and event-spawned tasks by staff role and store location.</p>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-          <div>
-            <label>Staff Role</label>
-            <select id="roleSelect" onchange="renderTasks()">
-              <option value="All">All Roles (GM View)</option>
-              <option value="Sales Rep">Sales Rep</option>
-              <option value="Technician">Technician</option>
-              <option value="Driver">Driver</option>
-              <option value="Deal Desk">Deal Desk</option>
-            </select>
-          </div>
-          <div>
-            <label>Store</label>
-            <select id="storeSelect" onchange="renderTasks()">
-              <option value="All">All Stores</option>
-              <option value="MI">Michigan Store</option>
-              <option value="TN">Tennessee Store</option>
-            </select>
-          </div>
-        </div>
-        <div id="taskList" style="margin-top:12px;"></div>
-      </div>
-
-      <div class="card">
-        <h2>Trigger Dealership Lifecycle Event</h2>
-        <p class="desc">Status changes automatically create downstream tasks and dispatch Slack/SMS alerts—replacing manual photo handoffs.</p>
-        <label>Unit Stock #</label>
-        <input id="eventUnit" value="UTV-2026-418 (Polaris RZR XP 1000)">
-        <label>Store</label>
-        <select id="eventStore">
-          <option value="MI">Michigan Store</option>
-          <option value="TN">Tennessee Store</option>
-        </select>
-        <label>Event</label>
-        <select id="eventType">
-          <option value="buy">BUY — Unit Purchased</option>
-          <option value="intake">INTAKE — Arrived at Store</option>
-          <option value="ready">READY — Recon Complete</option>
-          <option value="deposit">DEPOSIT — Customer Reserved</option>
-          <option value="funded">FUNDED — Lender Funded Deal</option>
-        </select>
-        <button class="btn" onclick="fireEvent()">Emit Event &amp; Spawn Tasks</button>
-        <h3 style="font-size:13px; margin:14px 0 6px;">Live Event &amp; Slack/SMS Dispatch Log</h3>
-        <div class="log-box" id="eventLog"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 2 -->
-  <section id="tab-ai" class="tab">
-    <div class="grid">
-      <div class="card">
-        <h2>Incoming Lead + Zero-PII Redaction</h2>
-        <p class="desc">Incoming web/Facebook leads are scrubbed of sensitive PII before calling the Anthropic Claude API. Prompts live in Settings, never hardcoded.</p>
-        <label>Incoming Customer Message (Try adding an SSN or DL#)</label>
-        <textarea id="leadMsg" rows="3">Hi, is the 2024 Can-Am Defender still available in Tennessee? My budget is around $16,500 and I have a 2021 Grizzly to trade. SSN 123-45-6789.</textarea>
-        <label>Settings-Stored System Prompt (Editable by Admin)</label>
-        <textarea id="sysPrompt" rows="2">Respond under 60s. Confirm store inventory, ask for trade VIN/hours, offer booking link, never promise final price without Deal Desk confirmation.</textarea>
-        <button class="btn" onclick="runAiQualifier()">Run Claude Qualification &amp; Cost Log</button>
-        <div id="piiPreview" style="margin-top:12px; font-size:12.5px;"></div>
-      </div>
-      <div class="card">
-        <h2>Structured AI Output &amp; Usage Ledger</h2>
-        <p class="desc">Every AI call logs model, token count, USD cost, and requires human confirmation for pricing or trade offers.</p>
-        <div class="kpi-row">
-          <div class="kpi"><div class="val" id="aiLatency">0.8s</div><div class="lbl">Reply SLA (&lt;60s)</div></div>
-          <div class="kpi"><div class="val" id="aiCost">$0.0042</div><div class="lbl">Logged Call Cost</div></div>
-          <div class="kpi"><div class="val" id="aiStatus">Human Gate</div><div class="lbl">Pricing Approval</div></div>
-        </div>
-        <div class="log-box" id="aiOutput">Click "Run Claude Qualification" to simulate sanitized API payload and CRM qualification fields.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 3 -->
-  <section id="tab-field" class="tab">
-    <div class="grid">
-      <div class="card">
-        <h2>Phone-First Field App (Poor/No Signal)</h2>
-        <p class="desc">Toggle Offline Mode to simulate rural pickup. Guided photos, VIN, and 12-point inspection queue locally and sync automatically when signal returns.</p>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn warn" onclick="toggleOffline()">Toggle Offline / Online Mode</button>
-          <button class="btn green" onclick="syncQueue()">Force Background Sync</button>
-        </div>
-        <label>VIN Scan / Stock</label>
-        <input id="fieldVin" value="3NSVAA99XRM402188">
-        <label>12-Point Pre-Arrival Inspection Severity</label>
-        <select id="fieldSeverity">
-          <option value="Clean (0 Deductions)">Clean — 0 Deductions</option>
-          <option value="Minor Wear (-$450 est.)">Minor Wear — Tires/Plastics (-$450 est.)</option>
-          <option value="Mechanical Alert (-$1,200 est.)">Mechanical Alert — Requires Buyer Approval</option>
-        </select>
-        <label>Guided Photo Bundle</label>
-        <input id="fieldPhotos" value="18 of 18 guided photos compressed (4.2 MB)">
-        <button class="btn" onclick="saveFieldCapture()">Save Inspection &amp; Queue Sync</button>
-      </div>
-      <div class="card">
-        <h2>Local IndexedDB Sync Queue</h2>
-        <p class="desc">Drivers see clear pending vs. synced badges with zero data loss.</p>
-        <div id="syncList"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 4 -->
-  <section id="tab-math" class="tab">
-    <div class="grid">
-      <div class="card">
-        <h2>Deal Desk, Tax, Commission &amp; TILA Verifier</h2>
-        <p class="desc">Deterministic math covered by automated unit tests: separate MI (6%) vs TN (7%) sales tax, commission, monthly TILA payment, and IRS Form 8300 alerts.</p>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-          <div>
-            <label>Store State</label>
-            <select id="dealState" onchange="calcDeal()">
-              <option value="MI">Michigan (6.0% Tax)</option>
-              <option value="TN">Tennessee (7.0% Tax)</option>
-            </select>
-          </div>
-          <div>
-            <label>Unit Sale Price ($)</label>
-            <input id="dealPrice" type="number" value="16500" oninput="calcDeal()">
-          </div>
-          <div>
-            <label>Unit Cost / Recon ($)</label>
-            <input id="dealCost" type="number" value="12800" oninput="calcDeal()">
-          </div>
-          <div>
-            <label>Cash Down Payment ($)</label>
-            <input id="dealCash" type="number" value="11000" oninput="calcDeal()">
-          </div>
-          <div>
-            <label>APR (%)</label>
-            <input id="dealApr" type="number" step="0.1" value="8.9" oninput="calcDeal()">
-          </div>
-          <div>
-            <label>Term (Months)</label>
-            <input id="dealTerm" type="number" value="60" oninput="calcDeal()">
-          </div>
-        </div>
-        <div class="alert-box" id="form8300Alert">IRS FORM 8300 ALERT: Cash received exceeds $10,000. Prefilled Form 8300 workflow triggered automatically.</div>
-      </div>
-      <div class="card">
-        <h2>Verified Deal Output</h2>
-        <p class="desc">Live calculation checked against Truth-in-Lending and commission rules before e-sign.</p>
-        <div class="kpi-row">
-          <div class="kpi"><div class="val" id="outTax">$990.00</div><div class="lbl">State Sales Tax</div></div>
-          <div class="kpi"><div class="val" id="outGross">$3,700.00</div><div class="lbl">Front-End Gross</div></div>
-          <div class="kpi"><div class="val" id="outComm">$555.00</div><div class="lbl">Rep Comm (15%)</div></div>
-          <div class="kpi"><div class="val" id="outFin">$6,490.00</div><div class="lbl">Amount Financed</div></div>
-          <div class="kpi"><div class="val" id="outPmt">$134.41/mo</div><div class="lbl">TILA Monthly Pmt</div></div>
-        </div>
-        <div class="log-box" id="mathAudit"></div>
-      </div>
-    </div>
-  </section>
-</main>
+</div>
 
 <script>
-let isOffline = false;
-let tasks = [
-  { id: 1, role: 'Sales Rep', store: 'MI', title: 'Morning follow-up call list (AI prep ready)', status: 'open', overdue: false },
-  { id: 2, role: 'Technician', store: 'MI', title: 'Complete 12-pt recon inspection — ATV-2026-391', status: 'open', overdue: true },
-  { id: 3, role: 'Driver', store: 'TN', title: 'Pickup unit & capture seller e-sign — Knoxville', status: 'open', overdue: false },
-  { id: 4, role: 'Deal Desk', store: 'TN', title: 'Approve trade-in offer (AI draft pending human gate)', status: 'open', overdue: false }
-];
-let syncItems = [
-  { vin: '1HD1KBM19RB601142', severity: 'Clean (0 Deductions)', photos: '20 compressed photos', state: 'synced' }
-];
+const state = {
+  store: 'All',
+  offline: false,
+  selectedLeadId: 1,
+  inventory: [
+    { stock: 'MI-418', unit: '2024 Polaris RZR XP 1000', vin: '3NSNAA992RM104821', store: 'MI', status: 'Ready', days: 14, cost: 13800, book: 17900, list: 17495 },
+    { stock: 'TN-209', unit: '2024 Can-Am Defender HD9', vin: '3JBUKAP49RK002914', store: 'TN', status: 'Ready', days: 9, cost: 13100, book: 17200, list: 16900 },
+    { stock: 'MI-422', unit: '2023 Yamaha Grizzly 700 EPS', vin: '5Y4AM81Y7PA109332', store: 'MI', status: 'Recon', days: 38, cost: 6900, book: 9400, list: 9195 },
+    { stock: 'TN-214', unit: '2023 Honda Pioneer 1000-5', vin: '1HFVE0406P4601182', store: 'TN', status: 'Intake', days: 3, cost: 14200, book: 18400, list: 17995 },
+    { stock: 'MI-425', unit: '2022 Kawasaki Teryx KRX 1000', vin: 'JKAVFBE15NB504210', store: 'MI', status: 'Deposit', days: 22, cost: 12400, book: 16100, list: 15850 },
+    { stock: 'TN-219', unit: '2024 Polaris Sportsman 570', vin: '4XASEA571RA298114', store: 'TN', status: 'Ready', days: 46, cost: 5400, book: 7600, list: 7295 }
+  ],
+  tasks: [
+    { id: 1, title: 'Morning outbound call list with AI call prep', role: 'Sales Rep', store: 'MI', due: '09:00 AM', overdue: false, done: false },
+    { id: 2, title: 'Complete 12-point recon inspection on MI-422 Grizzly 700', role: 'Technician', store: 'MI', due: '10:30 AM', overdue: true, done: false },
+    { id: 3, title: 'Confirm trade valuation draft for TN-209 Defender lead', role: 'Deal Desk', store: 'TN', due: '11:00 AM', overdue: false, done: false },
+    { id: 4, title: 'Pickup unit in Knoxville and capture seller e-sign', role: 'Driver', store: 'TN', due: '01:00 PM', overdue: false, done: false },
+    { id: 5, title: 'Review 46-day aged unit markdown alert on TN-219', role: 'Deal Desk', store: 'TN', due: '02:00 PM', overdue: true, done: false },
+    { id: 6, title: 'Verify deposit receipt and closing checklist for MI-425', role: 'Sales Rep', store: 'MI', due: '03:30 PM', overdue: false, done: false }
+  ],
+  events: [
+    { time: '08:42', text: 'DEPOSIT on MI-425 -> Spawned Deal Desk closing checklist; alerted #mi-sales in Slack.' },
+    { time: '08:15', text: 'INTAKE on TN-214 -> Spawned Technician recon sheet; SMS sent to Service Manager.' }
+  ],
+  leads: [
+    { id: 1, name: 'Derek Halvorsen', source: 'Meta Messenger', store: 'TN', unit: '2024 Can-Am Defender HD9', msg: 'Hi, is the 2024 Can-Am Defender still at the Tennessee store? Budget is $16,500 and I have a 2021 Grizzly to trade. SSN 123-45-6789 if you need credit check.', reply: 'Yes, our Tennessee store has the 2024 Can-Am Defender HD9 ready on the floor. Reply with the VIN and hours on your 2021 Grizzly so our Deal Desk can review a trade range, or pick a quick visit time here: [booking-link].' },
+    { id: 2, name: 'Kendra Wallace', source: 'Google Lead Form', store: 'MI', unit: '2024 Polaris RZR XP 1000', msg: 'Looking for financing options on MI-418 RZR XP 1000 with $3,000 down. Can I come by Saturday morning?', reply: 'The 2024 Polaris RZR XP 1000 is available at our Michigan store. You can complete our secure online credit application before Saturday, and book your 10 AM visit here: [booking-link].' },
+    { id: 3, name: 'Trevor Gentry', source: 'ATV Trader ADF/XML', store: 'TN', unit: '2024 Polaris Sportsman 570', msg: 'Interested in the Sportsman 570. Do you deliver to Chattanooga and what is out-the-door price?', reply: 'We do deliver to the Chattanooga area. I have alerted our Tennessee sales rep to confirm delivery scheduling and an exact Tennessee tax quote for the Sportsman 570.' },
+    { id: 4, name: 'Marcus Boone', source: 'eBay Motors ADF/XML', store: 'MI', unit: '2023 Yamaha Grizzly 700 EPS', msg: 'When will the Grizzly 700 finish service? Ready to place a deposit once photos are up.', reply: 'Our Michigan service team is wrapping up reconditioning on the Grizzly 700 now. I can text you the moment it clears inspection along with a secure deposit link.' }
+  ],
+  fieldQueue: [
+    { vin: '1HD1KBM19RB601142', model: '2023 Honda Rubicon 520', notes: 'Clean inspection, 18 photos', synced: true, time: '08:20 AM' }
+  ]
+};
 
-function showTab(id, btn) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+const titles = {
+  myday: 'My day',
+  leads: 'Lead pipeline',
+  inventory: 'Inventory DMS',
+  field: 'Field app',
+  dealdesk: 'Deal desk & F&I'
+};
+
+function fmt(n) {
+  return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function setStore(st, btn) {
+  state.store = st;
+  document.querySelectorAll('.store-switch button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
+  renderAll();
 }
 
-function renderTasks() {
-  const r = document.getElementById('roleSelect').value;
-  const s = document.getElementById('storeSelect').value;
-  const list = document.getElementById('taskList');
-  const filtered = tasks.filter(t => (r === 'All' || t.role === r) && (s === 'All' || t.store === s));
-  list.innerHTML = filtered.map(t => `
-    <div class="task-item ${t.status === 'done' ? 'done' : ''}" onclick="toggleTask(${t.id})" style="cursor:pointer;">
-      <div><strong>${t.title}</strong><div style="font-size:11.5px;color:var(--muted);">${t.role} · ${t.store} Store</div></div>
-      <span class="tag ${t.overdue ? 'overdue' : ''}">${t.status === 'done' ? 'Done' : (t.overdue ? 'Overdue' : 'Due Today')}</span>
-    </div>
-  `).join('') || '<p class="desc">No tasks for this filter.</p>';
-}
-
-function toggleTask(id) {
-  tasks = tasks.map(t => t.id === id ? { ...t, status: t.status === 'done' ? 'open' : 'done' } : t);
-  renderTasks();
-}
-
-function fireEvent() {
-  const unit = document.getElementById('eventUnit').value;
-  const store = document.getElementById('eventStore').value;
-  const ev = document.getElementById('eventType').value;
-  const map = {
-    buy: { role: 'Driver', text: `Dispatch pickup & Pre-Arrival inspection for ${unit}` },
-    intake: { role: 'Technician', text: `Start recon checklist & cost tracker for ${unit}` },
-    ready: { role: 'Sales Rep', text: `Unit live on DMS/Google/Meta feeds — notify waiting leads for ${unit}` },
-    deposit: { role: 'Deal Desk', text: `Verify deposit receipt & prepare closing jacket for ${unit}` },
-    funded: { role: 'Deal Desk', text: `Post commission & trigger 45-day post-sale sequence for ${unit}` }
-  };
-  const next = map[ev];
-  tasks.unshift({ id: Date.now(), role: next.role, store, title: next.text, status: 'open', overdue: false });
-  renderTasks();
-  const log = document.getElementById('eventLog');
-  log.innerHTML = `<div class="log-line">[EVENT:${ev.toUpperCase()}] ${store} · Spawned task for ${next.role} -> Slack #${store.toLowerCase()}-ops & SMS alert queued.</div>` + log.innerHTML;
-}
-
-function runAiQualifier() {
-  const raw = document.getElementById('leadMsg').value;
-  const redacted = raw.replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[REDACTED_SSN]');
-  document.getElementById('piiPreview').innerHTML = `<strong>Sanitized Prompt Input (Zero PII Sent to Claude):</strong><br><span style="color:#86efac;">${redacted}</span>`;
-  document.getElementById('aiOutput').innerHTML =
-    `{<br>` +
-    `  "model": "claude-sonnet-4",<br>` +
-    `  "pii_scrubbed": true,<br>` +
-    `  "store_routed": "TN",<br>` +
-    `  "tcpa_consent_logged": true,<br>` +
-    `  "extracted": { "unit": "2024 Can-Am Defender", "budget_usd": 16500, "trade_in": "2021 Yamaha Grizzly" },<br>` +
-    `  "draft_reply": "Yes! Our Tennessee store has the 2024 Can-Am Defender in stock. Send over the VIN and hours on your 2021 Grizzly and I can get our buyer to confirm a trade estimate—or book a quick visit here: [booking-link]",<br>` +
-    `  "usage": { "input_tokens": 312, "output_tokens": 94, "cost_usd": 0.0042 }<br>` +
-    `}`;
+function switchView(name, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.getElementById('pageTitle').textContent = titles[name];
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  document.querySelectorAll('.mobile-nav button').forEach((b, i) => {
+    const order = ['myday', 'leads', 'inventory', 'field', 'dealdesk'];
+    b.classList.toggle('active', order[i] === name);
+  });
 }
 
 function toggleOffline() {
-  isOffline = !isOffline;
-  document.getElementById('netDot').className = 'dot' + (isOffline ? ' offline' : '');
-  document.getElementById('netText').textContent = isOffline ? 'Offline (Queueing Locally)' : 'Online (Synced)';
-  if (!isOffline) syncQueue();
+  state.offline = !state.offline;
+  const btn = document.getElementById('signalBtn');
+  const lbl = document.getElementById('signalLabel');
+  const phone = document.getElementById('phoneNetStatus');
+  if (state.offline) {
+    btn.classList.add('offline');
+    lbl.textContent = 'Offline (queueing locally)';
+    phone.textContent = 'No signal (offline)';
+  } else {
+    btn.classList.remove('offline');
+    lbl.textContent = 'Online and synced';
+    phone.textContent = '4G Online';
+    state.fieldQueue.forEach(item => { item.synced = true; });
+  }
+  renderFieldQueue();
 }
 
-function saveFieldCapture() {
-  syncItems.unshift({
-    vin: document.getElementById('fieldVin').value,
-    severity: document.getElementById('fieldSeverity').value,
-    photos: document.getElementById('fieldPhotos').value,
-    state: isOffline ? 'queued' : 'synced'
-  });
-  renderSync();
+function filterStore(arr) {
+  return state.store === 'All' ? arr : arr.filter(x => x.store === state.store);
 }
 
-function syncQueue() {
-  if (isOffline) return;
-  syncItems = syncItems.map(i => ({ ...i, state: 'synced' }));
-  renderSync();
+function renderMyDay() {
+  const role = document.getElementById('roleFilter').value;
+  const scoped = filterStore(state.tasks).filter(t => role === 'All' || t.role === role);
+  const openCount = scoped.filter(t => !t.done).length;
+  const overdueCount = scoped.filter(t => !t.done && t.overdue).length;
+  const doneCount = scoped.filter(t => t.done).length;
+
+  document.getElementById('navTaskCount').textContent = filterStore(state.tasks).filter(t => !t.done).length;
+  document.getElementById('taskScopeLabel').textContent = `${openCount} open, ${overdueCount} overdue`;
+
+  document.getElementById('mydayMetrics').innerHTML = `
+    <div class="metric"><div class="metric-label">Open tasks</div><div class="metric-val">${openCount}</div><div class="metric-sub">Scoped by role and store</div></div>
+    <div class="metric"><div class="metric-label">Overdue escalations</div><div class="metric-val" style="color:${overdueCount ? 'var(--danger)' : 'var(--ok)'}">${overdueCount}</div><div class="metric-sub">Auto-alerted in Slack</div></div>
+    <div class="metric"><div class="metric-label">Completed today</div><div class="metric-val">${doneCount}</div><div class="metric-sub">Logged for manager view</div></div>
+    <div class="metric"><div class="metric-label">Active stores</div><div class="metric-val">${state.store === 'All' ? 'MI & TN' : state.store}</div><div class="metric-sub">10 staff roles configured</div></div>
+  `;
+
+  document.getElementById('taskContainer').innerHTML = scoped.map(t => `
+    <div class="task-row ${t.done ? 'done' : ''}">
+      <input type="checkbox" class="task-check" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})">
+      <div>
+        <div class="task-title">${t.title}</div>
+        <div class="task-meta">${t.role} · ${t.store} store · Due ${t.due}</div>
+      </div>
+      <span class="status-cell ${t.done ? 'st-ok' : (t.overdue ? 'st-danger' : 'st-info')}">${t.done ? 'Done' : (t.overdue ? 'Overdue' : 'Scheduled')}</span>
+    </div>
+  `).join('') || '<div class="panel-body panel-sub">No tasks for this role and store filter.</div>';
+
+  const evUnit = document.getElementById('evUnit');
+  const prev = evUnit.value;
+  evUnit.innerHTML = filterStore(state.inventory).map(u => `<option value="${u.stock}">${u.stock} — ${u.unit} (${u.store})</option>`).join('');
+  if (prev) evUnit.value = prev;
+
+  document.getElementById('eventFeed').innerHTML = state.events.map(e => `
+    <div class="feed-item"><span class="feed-time">${e.time}</span>${e.text}</div>
+  `).join('');
 }
 
-function renderSync() {
-  document.getElementById('syncList').innerHTML = syncItems.map(i => `
-    <div class="task-item">
-      <div><strong>VIN ${i.vin}</strong><div style="font-size:11.5px;color:var(--muted);">${i.severity} · ${i.photos}</div></div>
-      <span class="tag ${i.state === 'synced' ? 'synced' : 'queued'}">${i.state === 'synced' ? 'Synced to DMS' : 'Queued Offline'}</span>
+function toggleTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (t) t.done = !t.done;
+  renderMyDay();
+}
+
+function emitLifecycleEvent() {
+  const stock = document.getElementById('evUnit').value;
+  const ev = document.getElementById('evType').value;
+  const unit = state.inventory.find(u => u.stock === stock);
+  if (!unit) return;
+
+  const map = {
+    buy: { status: 'Intake', role: 'Driver', task: `Dispatch pickup and Pre-Arrival inspection for ${unit.stock} ${unit.unit}`, channel: 'SMS + Slack' },
+    intake: { status: 'Recon', role: 'Technician', task: `Complete 12-point recon sheet and parts check for ${unit.stock} ${unit.unit}`, channel: 'Slack #service' },
+    ready: { status: 'Ready', role: 'Sales Rep', task: `Unit live on Google Vehicle and Meta feeds — contact waiting leads for ${unit.stock}`, channel: 'Slack #sales' },
+    deposit: { status: 'Deposit', role: 'Deal Desk', task: `Verify deposit receipt and build digital deal jacket for ${unit.stock}`, channel: 'Slack #deal-desk' },
+    funded: { status: 'Sold', role: 'Deal Desk', task: `Post commission and enroll buyer in 45-day check-in for ${unit.stock}`, channel: 'Slack #accounting' }
+  };
+  const cfg = map[ev];
+  unit.status = cfg.status;
+  state.tasks.unshift({ id: Date.now(), title: cfg.task, role: cfg.role, store: unit.store, due: 'Just now', overdue: false, done: false });
+  const now = new Date();
+  const ts = now.toTimeString().slice(0, 5);
+  state.events.unshift({ time: ts, text: `${ev.toUpperCase()} on ${unit.stock} -> Spawned ${cfg.role} task; dispatched via ${cfg.channel}.` });
+  renderAll();
+}
+
+function renderLeads() {
+  const list = filterStore(state.leads);
+  document.getElementById('navLeadCount').textContent = list.length;
+  document.getElementById('leadMetrics').innerHTML = `
+    <div class="metric"><div class="metric-label">Active leads</div><div class="metric-val">${list.length}</div><div class="metric-sub">Deduplicated and assigned</div></div>
+    <div class="metric"><div class="metric-label">AI response SLA</div><div class="metric-val">18 sec</div><div class="metric-sub">Target under 60 seconds</div></div>
+    <div class="metric"><div class="metric-label">PII leaks to AI</div><div class="metric-val" style="color:var(--ok)">0</div><div class="metric-sub">Redaction middleware active</div></div>
+    <div class="metric"><div class="metric-label">Revvable parity</div><div class="metric-val">100%</div><div class="metric-sub">2-week parallel check ready</div></div>
+  `;
+
+  if (!list.find(l => l.id === state.selectedLeadId) && list.length) {
+    state.selectedLeadId = list[0].id;
+  }
+
+  document.getElementById('leadList').innerHTML = list.map(l => `
+    <div class="lead-list-item ${l.id === state.selectedLeadId ? 'selected' : ''}" onclick="selectLead(${l.id})">
+      <div class="lead-name">${l.name}</div>
+      <div class="lead-preview">${l.unit} · ${l.source} · ${l.store}</div>
+    </div>
+  `).join('');
+
+  const active = list.find(l => l.id === state.selectedLeadId);
+  if (active) {
+    document.getElementById('activeLeadHeader').textContent = `${active.name} (${active.store} store)`;
+    document.getElementById('activeLeadSource').textContent = active.source;
+    document.getElementById('leadRawInput').value = active.msg;
+    runClaudeDraft(active.reply);
+  }
+}
+
+function selectLead(id) {
+  state.selectedLeadId = id;
+  renderLeads();
+}
+
+function runClaudeDraft(presetReply) {
+  const raw = document.getElementById('leadRawInput').value;
+  const escaped = raw.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const scrubbed = escaped.replace(/\b\d{3}-\d{2}-\d{4}\b/g, '<span class="redact-token">[REDACTED_SSN]</span>');
+  document.getElementById('sanitizedPreview').innerHTML = scrubbed;
+
+  const active = state.leads.find(l => l.id === state.selectedLeadId);
+  document.getElementById('claudeReplyText').textContent = presetReply || (active ? active.reply : 'Draft generated.');
+  const tokens = 280 + Math.floor(raw.length * 0.6);
+  const cost = (tokens * 0.00001).toFixed(4);
+  document.getElementById('claudeCostBadge').textContent = `Logged: $${cost} (${tokens} tokens)`;
+}
+
+function renderInventory() {
+  const list = filterStore(state.inventory);
+  document.getElementById('navInvCount').textContent = list.length;
+  const aged = list.filter(u => u.days >= 35).length;
+  const totalVal = list.reduce((a, b) => a + b.list, 0);
+  const ready = list.filter(u => u.status === 'Ready').length;
+
+  document.getElementById('invMetrics').innerHTML = `
+    <div class="metric"><div class="metric-label">Units in DMS</div><div class="metric-val">${list.length}</div><div class="metric-sub">Single source of truth</div></div>
+    <div class="metric"><div class="metric-label">Frontline ready</div><div class="metric-val">${ready}</div><div class="metric-sub">Synced to Google &amp; Meta</div></div>
+    <div class="metric"><div class="metric-label">Aged alerts (35+ days)</div><div class="metric-val" style="color:${aged ? 'var(--warn)' : 'var(--ok)'}">${aged}</div><div class="metric-sub">Markdown review flagged</div></div>
+    <div class="metric"><div class="metric-label">Retail list value</div><div class="metric-val">${fmt(totalVal)}</div><div class="metric-sub">AI pricing vs J.D. Power</div></div>
+  `;
+
+  document.getElementById('invTableBody').innerHTML = list.map(u => {
+    const cls = u.status === 'Ready' ? 'st-ok' : (u.status === 'Deposit' ? 'st-info' : (u.status === 'Sold' ? 'st-ok' : 'st-warn'));
+    return `
+      <tr>
+        <td><strong>${u.stock}</strong></td>
+        <td><div><strong>${u.unit}</strong></div><div style="color:var(--muted);font-size:12px;">VIN ${u.vin}</div></td>
+        <td>${u.store}</td>
+        <td><span class="status-cell ${cls}">${u.status}</span></td>
+        <td class="num" style="color:${u.days >= 35 ? 'var(--danger)' : 'inherit'};font-weight:${u.days >= 35 ? '700' : '400'}">${u.days}d</td>
+        <td class="num">${fmt(u.cost)}</td>
+        <td class="num">${fmt(u.book)}</td>
+        <td class="num"><strong>${fmt(u.list)}</strong></td>
+        <td><button class="btn-subtle" onclick="openInDealDesk('${u.stock}')">Desk deal</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openInDealDesk(stock) {
+  document.getElementById('dUnit').value = stock;
+  loadDealUnit();
+  switchView('dealdesk');
+}
+
+function submitFieldCapture() {
+  const vin = document.getElementById('fVin').value.trim();
+  const model = document.getElementById('fModel').value.trim();
+  const photos = document.getElementById('fPhotos').value.trim();
+  const checks = Array.from(document.querySelectorAll('#inspectGrid input:checked')).map(c => c.value);
+  const notes = (checks.length ? checks.join(', ') : 'Clean 12-pt inspection') + ' · ' + photos;
+  const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  state.fieldQueue.unshift({ vin, model, notes, synced: !state.offline, time: ts });
+  renderFieldQueue();
+}
+
+function renderFieldQueue() {
+  const pending = state.fieldQueue.filter(x => !x.synced).length;
+  document.getElementById('navQueueCount').textContent = pending;
+  document.getElementById('fieldQueueList').innerHTML = state.fieldQueue.map(i => `
+    <div style="display:flex; justify-content:space-between; align-items:start; gap:12px; padding:12px 0; border-bottom:1px solid var(--border);">
+      <div>
+        <div style="font-weight:700;">${i.model} · <span style="color:var(--muted);font-weight:500;">${i.vin}</span></div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px;">${i.notes} · Captured ${i.time}</div>
+      </div>
+      <span class="status-cell ${i.synced ? 'st-ok' : 'st-warn'}">${i.synced ? 'Synced to DMS' : 'Queued offline'}</span>
     </div>
   `).join('');
 }
 
-function calcDeal() {
-  const st = document.getElementById('dealState').value;
-  const price = parseFloat(document.getElementById('dealPrice').value) || 0;
-  const cost = parseFloat(document.getElementById('dealCost').value) || 0;
-  const cash = parseFloat(document.getElementById('dealCash').value) || 0;
-  const apr = (parseFloat(document.getElementById('dealApr').value) || 0) / 100 / 12;
-  const term = parseInt(document.getElementById('dealTerm').value) || 1;
-  const rate = st === 'MI' ? 0.06 : 0.07;
-  const tax = price * rate;
-  const gross = price - cost;
-  const comm = Math.max(0, gross * 0.15);
-  const financed = Math.max(0, price + tax - cash);
-  const pmt = apr > 0 ? (financed * apr) / (1 - Math.pow(1 + apr, -term)) : (financed / term);
-
-  document.getElementById('outTax').textContent = '$' + tax.toFixed(2);
-  document.getElementById('outGross').textContent = '$' + gross.toFixed(2);
-  document.getElementById('outComm').textContent = '$' + comm.toFixed(2);
-  document.getElementById('outFin').textContent = '$' + financed.toFixed(2);
-  document.getElementById('outPmt').textContent = '$' + pmt.toFixed(2) + '/mo';
-  document.getElementById('form8300Alert').style.display = cash > 10000 ? 'block' : 'none';
-  document.getElementById('mathAudit').innerHTML =
-    `[TEST PASS] State=${st} (${(rate*100).toFixed(1)}%) | TotalOwed=$${(price+tax).toFixed(2)} | Financed=$${financed.toFixed(2)} | TILA_Check=OK | Form8300=${cash>10000?'TRIGGERED':'CLEAR'}`;
+function renderDealOptions() {
+  const sel = document.getElementById('dUnit');
+  const prev = sel.value;
+  sel.innerHTML = state.inventory.map(u => `<option value="${u.stock}">${u.stock} — ${u.unit} (${u.store})</option>`).join('');
+  if (prev && state.inventory.find(u => u.stock === prev)) sel.value = prev;
 }
 
-renderTasks();
-renderSync();
-calcDeal();
+function loadDealUnit() {
+  const stock = document.getElementById('dUnit').value;
+  const u = state.inventory.find(x => x.stock === stock);
+  if (!u) return;
+  document.getElementById('dState').value = u.store;
+  document.getElementById('dPrice').value = u.list;
+  document.getElementById('dCost').value = u.cost;
+  computeDeal();
+}
+
+function computeDeal() {
+  const st = document.getElementById('dState').value;
+  const price = parseFloat(document.getElementById('dPrice').value) || 0;
+  const cost = parseFloat(document.getElementById('dCost').value) || 0;
+  const cash = parseFloat(document.getElementById('dCash').value) || 0;
+  const apr = (parseFloat(document.getElementById('dApr').value) || 0) / 100 / 12;
+  const term = Math.max(1, parseInt(document.getElementById('dTerm').value) || 60);
+
+  const rate = st === 'MI' ? 0.06 : 0.07;
+  const tax = price * rate;
+  const otd = price + tax;
+  const financed = Math.max(0, otd - cash);
+  const gross = price - cost;
+  const comm = Math.max(0, gross * 0.15);
+  const pmt = apr > 0 ? (financed * apr) / (1 - Math.pow(1 + apr, -term)) : (financed / term);
+
+  document.getElementById('sPrice').textContent = fmt(price);
+  document.getElementById('sTaxLabel').textContent = st === 'MI' ? 'Michigan sales tax (6.0%)' : 'Tennessee sales tax (7.0%)';
+  document.getElementById('sTax').textContent = fmt(tax);
+  document.getElementById('sOtd').textContent = fmt(otd);
+  document.getElementById('sFin').textContent = fmt(financed);
+  document.getElementById('sGross').textContent = fmt(gross);
+  document.getElementById('sComm').textContent = fmt(comm);
+  document.getElementById('sPmt').textContent = fmt(pmt) + ' / mo';
+
+  const trigger = cash > 10000;
+  document.getElementById('irsAlert').style.display = trigger ? 'block' : 'none';
+  document.getElementById('t8300').textContent = trigger ? 'Triggered' : 'Pass (Clear)';
+  document.getElementById('t8300').style.color = trigger ? 'var(--danger)' : 'var(--ok)';
+}
+
+function renderAll() {
+  renderMyDay();
+  renderLeads();
+  renderInventory();
+  renderFieldQueue();
+  renderDealOptions();
+  computeDeal();
+}
+
+renderAll();
+loadDealUnit();
 </script>
 </body>
 </html>
